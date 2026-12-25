@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>和同開珎パズル｜4段階コース（全40問）</title>
+<style>
+  :root {
+    --bg: #f4f7f6;
+    --card-bg: #ffffff;
+    --primary: #2b6cb0;
+    --primary-hover: #2c5282;
+    --accent: #38a169;
+    --danger: #e53e3e;
+    --text: #1a202c;
+    --muted: #4a5568;
+    --border: #cbd5e0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    text-align: center;
+    min-height: 100vh;
+    touch-action: manipulation;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 25px;
+    letter-spacing: 0.04em;
+  }
+  header p {
+    margin: 5px 0 0;
+    font-size: 14px;
+    opacity: 0.95;
+  }
+  main {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 16px 12px 40px;
+  }
+
+  /* ===== トップ画面（コース選択） ===== */
+  .menu-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 22px 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .menu-lead {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 18px;
+    color: #2d3748;
+  }
+  .course-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .course-btn {
+    width: 100%;
+    padding: 18px 16px;
+    border-radius: 16px;
+    border: none;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.08s;
+    color: #fff;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  .course-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+  }
+  .course-btn .sub {
+    font-size: 15px;
+    font-weight: normal;
+    opacity: 0.95;
+  }
+  .btn-easy   { background: #2f855a; }
+  .btn-normal { background: #2b6cb0; }
+  .btn-hard   { background: #c05621; }
+  .btn-hell   { background: #9b2c2c; }
+
+  /* ===== ゲーム画面 ===== */
+  #game-view {
+    display: none;
+  }
+  .status-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    background: #e2e8f0;
+    padding: 8px 18px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .course-badge {
+    padding: 3px 12px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 14px;
+  }
+  .card {
+    background: var(--card-bg);
+    padding: 18px 12px 22px;
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  /* 5x5 矢印付き十字レイアウト */
+  .cross-grid {
+    display: grid;
+    grid-template-columns: 74px 32px 74px 32px 74px;
+    grid-template-rows:    74px 32px 74px 32px 74px;
+    justify-content: center;
+    align-items: center;
+    margin: 4px auto 14px;
+  }
+  .cell {
+    width: 74px;
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: bold;
+    border-radius: 14px;
+    background: #edf2f7;
+    border: 2px solid var(--border);
+    color: var(--text);
+  }
+  .cell.center {
+    background: #fffbeb;
+    border: 3px dashed #d69e2e;
+    color: #b7791f;
+    font-size: 40px;
+  }
+  .cell.center.solved {
+    background: #f0fff4;
+    border: 3px solid var(--accent);
+    color: #22543d;
+  }
+  .arrow-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--primary);
+    line-height: 1;
+  }
+
+  .read-guide {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  #message {
+    font-size: 18px;
+    font-weight: bold;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    line-height: 1.4;
+    color: #2d3748;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 340px;
+    margin: 0 auto 14px;
+  }
+  .choice-btn {
+    padding: 15px 8px;
+    font-size: 34px;
+    font-weight: bold;
+    border: 3px solid var(--primary);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.08s, background 0.15s;
+  }
+  .choice-btn:active { transform: scale(0.95); }
+  .choice-btn.wrong {
+    background: #fed7d7;
+    border-color: var(--danger);
+    color: #9b2c2c;
+  }
+  .choice-btn.correct {
+    background: #c6f6d5;
+    border-color: var(--accent);
+    color: #22543d;
+  }
+  .choice-btn:disabled { cursor: default; }
+
+  /* 正解時の熟語（ふりがな付き）表示エリア */
+  .words-box {
+    display: none;
+    background: #f0fff4;
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 14px 12px;
+    margin: 14px auto 14px;
+    max-width: 380px;
+    text-align: left;
+  }
+  .words-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #22543d;
+    text-align: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #9ae6b4;
+    padding-bottom: 6px;
+  }
+  .words-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .word-item {
+    background: #fff;
+    border: 1px solid #c6f6d5;
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .word-item ruby {
+    font-size: 22px;
+    font-weight: bold;
+    color: #1a202c;
+  }
+  .word-item rt {
+    font-size: 12px;
+    font-weight: normal;
+    color: #2f855a;
+  }
+  .word-dir {
+    font-size: 11px;
+    color: #718096;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 320px;
+    margin: 12px auto 0;
+  }
+  .action-btn {
+    padding: 14px 24px;
+    font-size: 19px;
+    font-weight: bold;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1e4e8c;
+  }
+  .action-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #1e4e8c;
+  }
+  .back-btn {
+    padding: 13px 22px;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--text);
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .back-btn:active { transform: scale(0.97); }
+
+  @media (max-width: 360px) {
+    .cross-grid {
+      grid-template-columns: 64px 26px 64px 26px 64px;
+      grid-template-rows:    64px 26px 64px 26px 64px;
+    }
+    .cell {
+      width: 64px;
+      height: 64px;
+      font-size: 32px;
+    }
+    .cell.center { font-size: 34px; }
+    .arrow-cell { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>和同開珎パズル</h1>
+  <p>矢印の向きに読んで、真ん中の「？」に入る漢字を当てよう</p>
+</header>
+
+<main>
+  <!-- コース選択（トップ画面） -->
+  <section id="menu-view" class="menu-card">
+    <p class="menu-lead">コースを選んでください（各10問）</p>
+    <div class="course-list">
+      <button class="course-btn btn-easy" onclick="startCourse('easy')">
+        <span>🌱 やさしい</span>
+        <span class="sub">10問</span>
+      </button>
+      <button class="course-btn btn-normal" onclick="startCourse('normal')">
+        <span>📘 ふつう</span>
+        <span class="sub">10問</span>
+      </button>
+      <button class="course-btn btn-hard" onclick="startCourse('hard')">
+        <span>🔥 むずかしい</span>
+        <span class="sub">10問</span>
+      </button>
+      <button class="course-btn btn-hell" onclick="startCourse('hell')">
+        <span>👹 地獄</span>
+        <span class="sub">10問</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ゲーム画面 -->
+  <section id="game-view">
+    <div class="status-bar">
+      <span id="course-badge" class="course-badge">やさしい</span>
+      <span>問題: <span id="q-num">1</span> / 10</span>
+      <span>正解: <span id="score">0</span></span>
+    </div>
+
+    <div class="card">
+      <!-- 5x5 十字（文字と？の間にすべて矢印あり） -->
+      <div class="cross-grid">
+        <div></div><div></div>
+        <div class="cell" id="top-kanji"></div>
+        <div></div><div></div>
+
+        <div></div><div></div>
+        <div class="arrow-cell">↓</div>
+        <div></div><div></div>
+
+        <div class="cell" id="left-kanji"></div>
+        <div class="arrow-cell">→</div>
+        <div class="cell center" id="center-kanji">？</div>
+        <div class="arrow-cell">→</div>
+        <div class="cell" id="right-kanji"></div>
+
+        <div></div><div></div>
+        <div class="arrow-cell">↓</div>
+        <div></div><div></div>
+
+        <div></div><div></div>
+        <div class="cell" id="bottom-kanji"></div>
+        <div></div><div></div>
+      </div>
+      <div class="read-guide">上から下へ（↓）・左から右へ（→）読みます</div>
+
+      <div id="message">真ん中に入る漢字を選んでね</div>
+      <div class="choices" id="choices"></div>
+
+      <!-- 正解時の熟語・ふりがな表示 -->
+      <div class="words-box" id="words-box">
+        <div class="words-title">できる言葉（答えと読み方）</div>
+        <div class="words-list" id="words-list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="next-btn" class="action-btn" style="display:none;">次の問題へ</button>
+        <button id="restart-btn" class="action-btn" style="display:none;">このコースをもう一度</button>
+        <button id="back-menu-btn" class="back-btn" onclick="backToMenu()">← コース選択に戻る</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const courseMeta = {
+    easy:   { label: 'やさしい',   color: '#2f855a' },
+    normal: { label: 'ふつう',     color: '#2b6cb0' },
+    hard:   { label: 'むずかしい', color: '#c05621' },
+    hell:   { label: '地獄',       color: '#9b2c2c' }
+  };
+
+  // 全問：反対言葉（対義語）ペアを排除・重複なし・普段よく使う一般的な二字熟語のみ・ふりがな収録
+  const curated = {
+    easy: [
+      {
+        top: '小', left: '数', right: '校', bottom: '生', answer: '学',
+        choices: ['学', '年', '高', '部'],
+        readings: { t: 'しょうがく', l: 'すうがく', r: 'がっこう', b: 'がくせい' }
+      },
+      {
+        top: '花', left: '発', right: '物', bottom: '学', answer: '見',
+        choices: ['見', '色', '名', '話'],
+        readings: { t: 'はなみ', l: 'はっけん', r: 'けんぶつ', b: 'けんがく' }
+      },
+      {
+        top: '公', left: '楽', right: '芸', bottom: '児', answer: '園',
+        choices: ['園', '館', '場', '堂'],
+        readings: { t: 'こうえん', l: 'らくえん', r: 'えんげい', b: 'えんじ' }
+      },
+      {
+        top: '天', left: '元', right: '温', bottom: '持', answer: '気',
+        choices: ['気', '体', '心', '音'],
+        readings: { t: 'てんき', l: 'げんき', r: 'きおん', b: 'きもち' }
+      },
+      {
+        top: '会', left: '支', right: '長', bottom: '員', answer: '社',
+        choices: ['社', '店', '所', '部'],
+        readings: { t: 'かいしゃ', l: 'ししゃ', r: 'しゃちょう', b: 'しゃいん' }
+      },
+      {
+        top: '本', left: '売', right: '員', bottom: '主', answer: '店',
+        choices: ['店', '社', '所', '屋'],
+        readings: { t: 'ほんてん', l: 'ばいてん', r: 'てんいん', b: 'てんしゅ' }
+      },
+      {
+        top: '新', left: '辞', right: '店', bottom: '棚', answer: '書',
+        choices: ['書', '本', '物', '紙'],
+        readings: { t: 'しんしょ', l: 'じしょ', r: 'しょてん', b: 'しょだな' }
+      },
+      {
+        top: '電', left: '馬', right: '庫', bottom: '道', answer: '車',
+        choices: ['車', '線', '気', '池'],
+        readings: { t: 'でんしゃ', l: 'ばしゃ', r: 'しゃこ', b: 'しゃどう' }
+      },
+      {
+        top: '親', left: '名', right: '跡', bottom: '紋', answer: '指',
+        choices: ['指', '首', '先', '形'],
+        readings: { t: 'おやゆび', l: 'なざし', r: 'しせき', b: 'しもん' }
+      },
+      {
+        top: '火', left: '登', right: '林', bottom: '道', answer: '山',
+        choices: ['山', '川', '森', '海'],
+        readings: { t: 'かざん', l: 'とざん', r: 'さんりん', b: 'やまみち' }
+      }
+    ],
+    normal: [
+      {
+        top: '正', left: '満', right: '末', bottom: '曜', answer: '月',
+        choices: ['月', '年', '日', '週'],
+        readings: { t: 'しょうがつ', l: 'まんげつ', r: 'げつまつ', b: 'げつよう' }
+      },
+      {
+        top: '四', left: '雨', right: '節', bottom: '語', answer: '季',
+        choices: ['季', '風', '花', '雨'],
+        readings: { t: 'しき', l: 'うき', r: 'きせつ', b: 'きご' }
+      },
+      {
+        top: '専', left: '部', right: '鎖', bottom: '戸', answer: '門',
+        choices: ['門', '扉', '口', '窓'],
+        readings: { t: 'せんもん', l: 'ぶもん', r: 'もんさ', b: 'もんこ' }
+      },
+      {
+        top: '音', left: '愛', right: '書', bottom: '者', answer: '読',
+        choices: ['読', '字', '文', '語'],
+        readings: { t: 'おんどく', l: 'あいどく', r: 'どくしょ', b: 'どくしゃ' }
+      },
+      {
+        top: '中', left: '外', right: '籍', bottom: '会', answer: '国',
+        choices: ['国', '社', '校', '党'],
+        readings: { t: 'ちゅうごく', l: 'がいこく', r: 'こくせき', b: 'こっかい' }
+      },
+      {
+        top: '学', left: '発', right: '命', bottom: '産', answer: '生',
+        choices: ['生', '死', '育', '活'],
+        readings: { t: 'がくせい', l: 'はっせい', r: 'せいめい', b: 'せいさん' }
+      },
+      {
+        top: '学', left: '定', right: '数', bottom: '間', answer: '年',
+        choices: ['年', '月', '日', '期'],
+        readings: { t: 'がくねん', l: 'ていねん', r: 'ねんすう', b: 'ねんかん' }
+      },
+      {
+        top: '交', left: '開', right: '信', bottom: '路', answer: '通',
+        choices: ['通', '道', '線', '行'],
+        readings: { t: 'こうつう', l: 'かいつう', r: 'つうしん', b: 'つうろ' }
+      },
+      {
+        top: '本', left: '港', right: '長', bottom: '民', answer: '町',
+        choices: ['町', '村', '区', '都'],
+        readings: { t: 'ほんまち', l: 'みなとまち', r: 'ちょうちょう', b: 'ちょうみん' }
+      },
+      {
+        top: '水', left: '柔', right: '具', bottom: '路', answer: '道',
+        choices: ['道', '場', '館', '車'],
+        readings: { t: 'すいどう', l: 'じゅうどう', r: 'どうぐ', b: 'どうろ' }
+      }
+    ],
+    hard: [
+      {
+        top: '応', left: '使', right: '務', bottom: '法', answer: '用',
+        choices: ['用', '事', '営', '立'],
+        readings: { t: 'おうよう', l: 'しよう', r: 'ようむ', b: 'ようほう' }
+      },
+      {
+        top: '火', left: '天', right: '害', bottom: '厄', answer: '災',
+        choices: ['災', '難', '傷', '病'],
+        readings: { t: 'かさい', l: 'てんさい', r: 'さいがい', b: 'さいやく' }
+      },
+      {
+        top: '改', left: '訂', right: '義', bottom: '論', answer: '正',
+        choices: ['正', '義', '道', '理'],
+        readings: { t: 'かいせい', l: 'ていせい', r: 'せいぎ', b: 'せいろん' }
+      },
+      {
+        top: '加', left: '風', right: '度', bottom: '記', answer: '速',
+        choices: ['速', '温', '気', '力'],
+        readings: { t: 'かそく', l: 'ふうそく', r: 'そくど', b: 'そっき' }
+      },
+      {
+        top: '深', left: '徹', right: '番', bottom: '食', answer: '夜',
+        choices: ['夜', '朝', '夕', '昼'],
+        readings: { t: 'しんや', l: 'てつや', r: 'やばん', b: 'やしょく' }
+      },
+      {
+        top: '感', left: '決', right: '配', bottom: '得', answer: '心',
+        choices: ['心', '気', '情', '意'],
+        readings: { t: 'かんしん', l: 'けっしん', r: 'しんぱい', b: 'こころえ' }
+      },
+      {
+        top: '敬', left: '恋', right: '情', bottom: '好', answer: '愛',
+        choices: ['愛', '心', '友', '礼'],
+        readings: { t: 'けいあい', l: 'れんあい', r: 'あいじょう', b: 'あいこう' }
+      },
+      {
+        top: '合', left: '交', right: '水', bottom: '星', answer: '流',
+        choices: ['流', '泉', '川', '河'],
+        readings: { t: 'ごうりゅう', l: 'こうりゅう', r: 'りゅうすい', b: 'りゅうせい' }
+      },
+      {
+        top: '政', left: '統', right: '安', bottom: '療', answer: '治',
+        choices: ['治', '法', '権', '界'],
+        readings: { t: 'せいじ', l: 'とうち', r: 'ちあん', b: 'ちりょう' }
+      },
+      {
+        top: '管', left: '論', right: '由', bottom: '解', answer: '理',
+        choices: ['理', '学', '法', '説'],
+        readings: { t: 'かんり', l: 'ろんり', r: 'りゆう', b: 'りかい' }
+      }
+    ],
+    hell: [
+      {
+        top: '記', left: '断', right: '法', bottom: '願', answer: '念',
+        choices: ['念', '察', '想', '思'],
+        readings: { t: 'きねん', l: 'だんねん', r: 'ねんぽう', b: 'ねんがん' }
+      },
+      {
+        top: '評', left: '物', right: '値', bottom: '格', answer: '価',
+        choices: ['価', '名', '益', '力'],
+        readings: { t: 'ひょうか', l: 'ぶっか', r: 'かち', b: 'かかく' }
+      },
+      {
+        top: '具', left: '団', right: '制', bottom: '力', answer: '体',
+        choices: ['体', '気', '力', '勢'],
+        readings: { t: 'ぐたい', l: 'だんたい', r: 'たいせい', b: 'たいりょく' }
+      },
+      {
+        top: '部', left: '複', right: '動', bottom: '気', answer: '活',
+        choices: ['活', '発', '能', '成'],
+        readings: { t: 'ぶかつ', l: 'ふくかつ', r: 'かつどう', b: 'かっき' }
+      },
+      {
+        top: '解', left: '厳', right: '令', bottom: '止', answer: '禁',
+        choices: ['禁', '停', '閉', '制'],
+        readings: { t: 'かいきん', l: 'げんきん', r: 'きんれい', b: 'きんし' }
+      },
+      {
+        top: '発', left: '看', right: '院', bottom: '気', answer: '病',
+        choices: ['病', '死', '痛', '弱'],
+        readings: { t: 'はつびょう', l: 'かんびょう', r: 'びょういん', b: 'びょうき' }
+      },
+      {
+        top: '景', left: '壮', right: '点', bottom: '光', answer: '観',
+        choices: ['観', '察', '念', '感'],
+        readings: { t: 'けいかん', l: 'そうかん', r: 'かんてん', b: 'かんこう' }
+      },
+      {
+        top: '定', left: '週', right: '間', bottom: '待', answer: '期',
+        choices: ['期', '時', '限', '度'],
+        readings: { t: 'ていき', l: 'しゅうき', r: 'きかん', b: 'きたい' }
+      },
+      {
+        top: '意', left: '案', right: '観', bottom: '部', answer: '外',
+        choices: ['外', '内', '形', '表'],
+        readings: { t: 'いがい', l: 'あんがい', r: 'がいかん', b: 'がいぶ' }
+      },
+      {
+        top: '過', left: '多', right: '部', bottom: '期', answer: '半',
+        choices: ['半', '全', '中', '分'],
+        readings: { t: 'かはん', l: 'たはん', r: 'はんぶ', b: 'はんき' }
+      }
+    ]
+  };
+
+  let currentCourse = 'easy';
+  let shuffledQuestions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let missedCurrent = false;
+
+  const menuView = document.getElementById('menu-view');
+  const gameView = document.getElementById('game-view');
+  const courseBadge = document.getElementById('course-badge');
+  const qNumEl = document.getElementById('q-num');
+  const scoreEl = document.getElementById('score');
+  const topEl = document.getElementById('top-kanji');
+  const leftEl = document.getElementById('left-kanji');
+  const rightEl = document.getElementById('right-kanji');
+  const bottomEl = document.getElementById('bottom-kanji');
+  const centerEl = document.getElementById('center-kanji');
+  const messageEl = document.getElementById('message');
+  const choicesEl = document.getElementById('choices');
+  const wordsBoxEl = document.getElementById('words-box');
+  const wordsListEl = document.getElementById('words-list');
+  const nextBtn = document.getElementById('next-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startCourse(level) {
+    currentCourse = level;
+    const meta = courseMeta[level];
+    courseBadge.textContent = meta.label;
+    courseBadge.style.backgroundColor = meta.color;
+
+    menuView.style.display = 'none';
+    gameView.style.display = 'block';
+
+    shuffledQuestions = shuffle(curated[level]);
+    currentIndex = 0;
+    score = 0;
+    scoreEl.textContent = score;
+    restartBtn.style.display = 'none';
+    showQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function backToMenu() {
+    gameView.style.display = 'none';
+    menuView.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showQuestion() {
+    const q = shuffledQuestions[currentIndex];
+    missedCurrent = false;
+    qNumEl.textContent = currentIndex + 1;
+    topEl.textContent = q.top;
+    leftEl.textContent = q.left;
+    rightEl.textContent = q.right;
+    bottomEl.textContent = q.bottom;
+    centerEl.textContent = '？';
+    centerEl.classList.remove('solved');
+    messageEl.textContent = '真ん中に入る漢字を選んでね';
+    wordsBoxEl.style.display = 'none';
+    nextBtn.style.display = 'none';
+
+    choicesEl.innerHTML = '';
+    const opts = shuffle(q.choices);
+    opts.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = ch;
+      btn.onclick = () => checkAnswer(ch, btn, q);
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function renderWordsWithRuby(q) {
+    const items = [
+      { dir: '上 ↓ 中央', word: q.top + q.answer,    kana: q.readings.t },
+      { dir: '左 → 中央', word: q.left + q.answer,   kana: q.readings.l },
+      { dir: '中央 → 右', word: q.answer + q.right,  kana: q.readings.r },
+      { dir: '中央 ↓ 下', word: q.answer + q.bottom, kana: q.readings.b }
+    ];
+    wordsListEl.innerHTML = items.map(it => `
+      <div class="word-item">
+        <ruby>${it.word}<rt>${it.kana}</rt></ruby>
+        <span class="word-dir">${it.dir}</span>
+      </div>
+    `).join('');
+  }
+
+  function checkAnswer(selected, btn, q) {
+    if (selected === q.answer) {
+      btn.classList.add('correct');
+      centerEl.textContent = q.answer;
+      centerEl.classList.add('solved');
+      document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+      if (!missedCurrent) {
+        score++;
+        scoreEl.textContent = score;
+      }
+
+      messageEl.textContent = `せいかい！答えは「${q.answer}」でした！`;
+      renderWordsWithRuby(q);
+      wordsBoxEl.style.display = 'block';
+
+      if (currentIndex + 1 < shuffledQuestions.length) {
+        nextBtn.style.display = 'inline-block';
+      } else {
+        messageEl.textContent = `全10問クリア！${score}問 ひと発正解でした！`;
+        restartBtn.style.display = 'inline-block';
+      }
+    } else {
+      missedCurrent = true;
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      messageEl.textContent = 'おしい！別の漢字を選んでみてね';
+    }
+  }
+
+  nextBtn.addEventListener('click', () => {
+    currentIndex++;
+    showQuestion();
+  });
+  restartBtn.addEventListener('click', () => {
+    startCourse(currentCourse);
+  });
+</script>
+</body>
+</html>
